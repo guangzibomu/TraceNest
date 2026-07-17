@@ -1,48 +1,48 @@
-# GitHub Setup
+# GitHub 发布说明
 
-This repository is ready to publish as an open-source GitHub project.
+这个本地仓库已经配置好，可以发布为开源 GitHub 项目。
 
-## 1. Configure Git Identity
+## 1. 配置 Git 身份
 
-Set the name and email that should appear in commits:
+设置提交记录中显示的名字和邮箱：
 
 ```powershell
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
 
-Use the same email address as your GitHub account, or use your GitHub no-reply email address.
+建议使用你的 GitHub 邮箱，或者 GitHub 提供的 no-reply 邮箱。
 
-## 2. Create an Empty GitHub Repository
+## 2. 创建空 GitHub 仓库
 
-On GitHub:
+在 GitHub 页面中：
 
-1. Click `New repository`.
-2. Name it `TraceNest`.
-3. Choose `Public`.
-4. Do not add README, license, or gitignore on GitHub. They already exist locally.
-5. Create the repository.
+1. 点击 `New repository`。
+2. 仓库名填写 `TraceNest`。
+3. 选择 `Public`。
+4. 不要勾选 README、License 或 .gitignore，因为这些文件本地已经存在。
+5. 创建仓库。
 
-## 3. Commit Locally
+## 3. 本地提交
 
-From the project root:
+在项目根目录执行：
 
 ```powershell
 git add .
 git commit -m "Initial open-source project setup"
 ```
 
-## 4. Connect the Remote
+## 4. 绑定远程仓库并推送
 
-Replace `YOUR_USERNAME` with your GitHub username:
+把 `YOUR_USERNAME` 替换成你的 GitHub 用户名：
 
 ```powershell
 git remote add origin https://github.com/YOUR_USERNAME/TraceNest.git
 git push -u origin main
 ```
 
-## Notes
+## 说明
 
-- Generated folders such as `.vs`, `out`, and `dist` are ignored.
-- GitHub Actions builds the project on Windows and uploads the package folder as an artifact.
-- The executable requests administrator elevation because ETW kernel monitoring requires it.
+- `.vs`、`out`、`dist` 等生成目录已被 `.gitignore` 忽略。
+- GitHub Actions 会在 Windows 环境中构建项目，并上传便携版输出文件夹作为 artifact。
+- 程序会请求管理员权限，因为 ETW 内核监控需要该权限。
