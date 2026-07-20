@@ -3,6 +3,7 @@
 out/
 dist/
 build/
+.certs/
 TraceNest/x64/
 TraceNest/Win32/
 TraceNest/Debug/

@@ -71,6 +71,19 @@ TraceNest.exe
 
 Release 构建默认静态链接 MSVC 运行库，方便便携分发。
 
+## 本地开发签名
+
+正式发布应使用可信 CA 或云签名服务。开发阶段可以使用本机自签名证书给 `TraceNest.exe` 做 Authenticode 签名：
+
+```powershell
+.\scripts\create-dev-cert.ps1
+.\scripts\package-dev.ps1
+```
+
+这会在当前 Windows 用户的证书存储中创建 `TraceNest Local Development` 代码签名证书，并将它加入当前用户的受信任根证书和受信任发布者。该证书只适合本机开发测试，不适合发给其他用户。
+
+如果 Smart App Control 仍然拦截自签名开发版本，请使用专门的开发测试机或虚拟机进行高权限 ETW 测试。不要在程序里绕过或关闭 Windows 安全功能。
+
 ## GitHub Actions
 
 仓库包含 Windows CI 工作流：
