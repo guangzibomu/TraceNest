@@ -29,6 +29,7 @@ private:
     void paint();
     void createLanguageSelector();
     void updateLanguageSelector();
+    void seedDevelopmentData();
     [[nodiscard]] std::wstring text(const wchar_t* english, const wchar_t* chinese) const;
     [[nodiscard]] std::wstring localizedStatus(const std::wstring& status) const;
     [[nodiscard]] std::wstring localizedCategory(const std::wstring& category) const;

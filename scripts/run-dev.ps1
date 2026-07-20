@@ -1,19 +1,22 @@
 param(
-    [ValidateSet("Debug", "Release")]
-    [string]$Configuration = "Debug"
+    [switch]$SkipSigning
 )
 
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 
 $root = Get-TraceNestRoot
-& "$PSScriptRoot\build.ps1" -Configuration $Configuration
+& "$PSScriptRoot\build.ps1" -Configuration Debug
 
-$preset = if ($Configuration -eq "Debug") { "windows-x64-debug" } else { "windows-x64-release" }
-$exe = Join-Path $root "out\install\$preset\TraceNest.exe"
+$exe = Join-Path $root "out\install\windows-x64-debug\TraceNest.exe"
 
 if (!(Test-Path $exe)) {
     throw "Executable was not produced: $exe"
+}
+
+if (!$SkipSigning) {
+    & "$PSScriptRoot\create-dev-cert.ps1"
+    & "$PSScriptRoot\sign-dev.ps1" -Path $exe
 }
 
 Start-Process -FilePath $exe

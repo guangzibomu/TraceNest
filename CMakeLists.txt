@@ -32,6 +32,7 @@ target_compile_definitions(TraceNest
 )
 
 target_compile_definitions(TraceNest PRIVATE TRACENEST_VERSION=L"1.0")
+target_compile_definitions(TraceNest PRIVATE $<$<CONFIG:Debug>:TRACENEST_DEVELOPMENT_MODE=1>)
 
 target_link_libraries(TraceNest
     PRIVATE
@@ -43,7 +44,10 @@ target_link_libraries(TraceNest
 
 if(MSVC)
     target_compile_options(TraceNest PRIVATE /W4 /permissive- /utf-8)
-    target_link_options(TraceNest PRIVATE "/MANIFESTUAC:level='requireAdministrator' uiAccess='false'")
+    target_link_options(TraceNest PRIVATE
+        "$<$<CONFIG:Debug>:/MANIFESTUAC:level='asInvoker' uiAccess='false'>"
+        "$<$<CONFIG:Release>:/MANIFESTUAC:level='requireAdministrator' uiAccess='false'>"
+    )
 
     if(TRACENEST_STATIC_RUNTIME)
         set_property(TARGET TraceNest PROPERTY

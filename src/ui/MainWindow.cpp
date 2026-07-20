@@ -109,6 +109,11 @@ bool MainWindow::create(HINSTANCE instance, int showCommand)
     UpdateWindow(window_);
     SetTimer(window_, kRefreshTimerId, 1000, nullptr);
 
+#if defined(TRACENEST_DEVELOPMENT_MODE)
+    seedDevelopmentData();
+    statistics_.setStatus(L"Development mode: ETW is disabled. UI is using local sample data.");
+    return true;
+#else
     if (!platform::isRunningAsAdministrator()) {
         statistics_.setStatus(L"Permission blocked: run as administrator to enable ETW kernel file monitoring.");
         return true;
@@ -125,6 +130,7 @@ bool MainWindow::create(HINSTANCE instance, int showCommand)
     monitor_->start();
 
     return true;
+#endif
 }
 
 int MainWindow::runMessageLoop() const
@@ -447,6 +453,45 @@ void MainWindow::updateLanguageSelector()
     MoveWindow(languageCombo_, clientRect.right - 158, 25, 134, 220, TRUE);
 }
 
+void MainWindow::seedDevelopmentData()
+{
+    const auto baseTime = std::chrono::system_clock::now();
+
+    const struct Sample {
+        std::uint32_t processId;
+        std::uint32_t threadId;
+        const wchar_t* processName;
+        const wchar_t* processPath;
+        const wchar_t* filePath;
+        const wchar_t* operation;
+        core::FileCategory category;
+        int count;
+    } samples[] = {
+        {4212, 8116, L"Code.exe", L"C:\\Users\\ASUS\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe", L"C:\\Users\\ASUS\\source\\repos\\TraceNest\\src\\ui\\MainWindow.cpp", L"Read", core::FileCategory::UserData, 7},
+        {4212, 8116, L"Code.exe", L"C:\\Users\\ASUS\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe", L"C:\\Users\\ASUS\\source\\repos\\TraceNest\\include\\tracenest\\ui\\MainWindow.h", L"Read", core::FileCategory::UserData, 3},
+        {4212, 9024, L"Code.exe", L"C:\\Users\\ASUS\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe", L"C:\\Users\\ASUS\\AppData\\Roaming\\Code\\User\\settings.json", L"Write", core::FileCategory::UserData, 2},
+        {5320, 6444, L"cl.exe", L"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\bin\\Hostx64\\x64\\cl.exe", L"C:\\Users\\ASUS\\source\\repos\\TraceNest\\out\\build\\windows-x64-debug\\TraceNest.obj", L"Write", core::FileCategory::Temporary, 4},
+        {5320, 6444, L"cl.exe", L"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\bin\\Hostx64\\x64\\cl.exe", L"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\include\\vector", L"Read", core::FileCategory::Application, 5},
+        {4, 128, L"System", L"", L"C:\\Windows\\System32\\ntdll.dll", L"Read", core::FileCategory::System, 2},
+    };
+
+    int offset = 0;
+    for (const auto& sample : samples) {
+        for (int index = 0; index < sample.count; ++index) {
+            core::FileActivity activity;
+            activity.timestamp = baseTime - std::chrono::seconds(offset++);
+            activity.processId = sample.processId;
+            activity.threadId = sample.threadId;
+            activity.processName = sample.processName;
+            activity.processPath = sample.processPath;
+            activity.filePath = sample.filePath;
+            activity.operation = sample.operation;
+            activity.category = sample.category;
+            statistics_.record(std::move(activity));
+        }
+    }
+}
+
 std::wstring MainWindow::text(const wchar_t* english, const wchar_t* chinese) const
 {
     return language_ == Language::Chinese ? chinese : english;
@@ -460,6 +505,10 @@ std::wstring MainWindow::localizedStatus(const std::wstring& status) const
 
     if (status == L"Starting ETW monitor...") {
         return L"\u6b63\u5728\u542f\u52a8 ETW \u76d1\u63a7...";
+    }
+
+    if (status == L"Development mode: ETW is disabled. UI is using local sample data.") {
+        return L"\u5f00\u53d1\u6a21\u5f0f\uff1aETW \u5df2\u7981\u7528\uff0c\u754c\u9762\u4f7f\u7528\u672c\u5730\u6a21\u62df\u6570\u636e\u3002";
     }
 
     if (startsWith(status, L"Permission blocked:")) {
